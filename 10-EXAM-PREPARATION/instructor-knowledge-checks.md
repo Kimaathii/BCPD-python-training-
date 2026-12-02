@@ -619,5 +619,103 @@ class Dog:
 - **Correct Answer:** **A** `[Course: D13-14]`
 - **Explanation:** `sys.argv[0]` is always the script name or path invoked on the command line. Command-line arguments passed to the script start at index 1 (`sys.argv[1]`).
 
+---
+
+## Day 16 Knowledge Check: Exception Handling & Hierarchy `[Course: Week 3 Day 16]`
+
+### Question 16.1 (Official Classroom Quiz)
+**Which exception does `int("3.5")` raise?**
+- A) `TypeError`
+- B) `ValueError`
+- C) `SyntaxError`
+- D) None — it returns 3
+- **Correct Answer:** **B** `[Course: Week 3 Day 16, Slide 13]`
+- **Explanation:** The argument `"3.5"` has the valid expected type (`str`), so it is NOT a `TypeError`. However, its characters contain a decimal point rather than base-10 integer digits, triggering `ValueError`. To parse `"3.5"`, convert with `int(float("3.5"))`.
+
+### Question 16.2 (Official Classroom Quiz)
+**Which is a parent class of `KeyError`?**
+- A) `ArithmeticError`
+- B) `OSError`
+- C) `LookupError`
+- D) `ValueError`
+- **Correct Answer:** **C** `[Course: Week 3 Day 16, Slide 13]`
+- **Explanation:** Both `KeyError` (mappings) and `IndexError` (sequences) inherit directly from `LookupError`. Catching `LookupError` above `KeyError` masks the `KeyError` handler.
+
+### Question 16.3 (Official Classroom Quiz)
+**Handlers print `"Z"` (`ZeroDivisionError`, first) and `"E"` (`Exception`). What does `1 / 0` print?**
+- A) `Z`
+- B) `E`
+- C) `Z` then `E`
+- D) Nothing
+- **Correct Answer:** **A** `[Course: Week 3 Day 16, Slide 13]`
+- **Explanation:** `try...except` evaluates exception clauses sequentially from top to bottom and stops after the first matching handler completes. It never cascades into subsequent `except` blocks.
+
+### Question 16.4 (Official Classroom Quiz)
+**When does the `else` block of a `try` statement run?**
+- A) Always
+- B) Only if an exception occurred
+- C) Only if no exception occurred
+- D) Only after `finally`
+- **Correct Answer:** **C** `[Course: Week 3 Day 16, Slide 13]`
+- **Explanation:** The `else` block executes **only when the `try` block completes with zero exceptions**, and it runs *before* the `finally` block.
+
+### Question 16.5 (Official Classroom Quiz)
+**Which block runs even if `try` executes `return`?**
+- A) `finally`
+- B) `except`
+- C) `else`
+- D) None of them
+- **Correct Answer:** **A** `[Course: Week 3 Day 16, Slide 13]`
+- **Explanation:** `finally` is guaranteed cleanup: it executes unconditionally before control returns from the stack frame, even after `return`, `break`, `continue`, or an unhandled exception.
+
+---
+
+## Day 19 Knowledge Check: Logging, Debugging & File Operations `[Course: D19-15, D19-16]`
+
+### Question 19.1 (Official Classroom Quiz)
+**What does `f.readline()` return at the end of a file?**
+- A) `None`
+- B) `'\n'`
+- C) `''`
+- D) `EOFError`
+- **Correct Answer:** **C** `[Course: D19-15, D19-16]`
+- **Explanation:** An empty string `''` indicates End-Of-File (EOF); an empty blank line inside a file returns `'\n'`.
+
+### Question 19.2 (Official Classroom Quiz)
+**Does `f.writelines(["a", "b"])` add newlines?**
+- A) Yes, after each item
+- B) No
+- C) Only on Windows
+- D) Only in `'a'` mode
+- **Correct Answer:** **B** `[Course: D19-15, D19-16]`
+- **Explanation:** `writelines()` writes each string sequentially verbatim (`"ab"`). Callers must include `\n` explicitly at the end of each line string.
+
+### Question 19.3 (Official Classroom Quiz)
+**After `f.write("Hello")` to a new file, what does `f.tell()` return?**
+- A) `0`
+- B) `4`
+- C) `5`
+- D) `6`
+- **Correct Answer:** **C** `[Course: D19-15, D19-16]`
+- **Explanation:** Writing 5 characters advances the internal file cursor immediately past the written bytes to byte offset `5`.
+
+### Question 19.4 (Official Classroom Quiz)
+**In `pdb`, which command steps INTO a function call?**
+- A) `n`
+- B) `c`
+- C) `s`
+- D) `q`
+- **Correct Answer:** **C** `[Course: D19-15, D19-16]`
+- **Explanation:** `s` (`step`) enters the called function body; `n` (`next`) executes the line stepping *over* calls; `c` (`continue`) resumes execution; `q` (`quit`) aborts debugging.
+
+### Question 19.5 (Official Classroom Quiz)
+**What is the default logging threshold?**
+- A) `DEBUG`
+- B) `INFO`
+- C) `WARNING`
+- D) `ERROR`
+- **Correct Answer:** **C** `[Course: D19-15, D19-16]`
+- **Explanation:** Until `logging` is explicitly configured (e.g. via `basicConfig(level=logging.INFO)`), only messages at `WARNING (30)` level and above (`ERROR`, `CRITICAL`) are emitted.
+
 
 

@@ -344,3 +344,19 @@ If you have a background in JavaScript, memorize these 7 critical paradigm shift
 | **Equality Check** | `==` (loose with coercion), `===` (strict value/type) | `==` (strict value comparison via `__eq__`), `is` (identity / memory address) |
 | **Negative Modulo** | `-7 % 2 === -1` (takes sign of dividend) | `-7 % 2 == 1` (takes **sign of divisor**) |
 | **Rounding Half-way** | `Math.round(2.5) === 3` (rounds up) | `round(2.5) == 2` (**Banker's rounding to even**) |
+
+---
+
+## 10. File I/O, Logging, OS & CSV Return/Error Reference (Modules 19–20)
+
+| Call Signature | Expected Arguments | Exact Return Value | Common Exam Error Trigger |
+|:---|:---|:---|:---|
+| `f.readline()` | None | Next line `str` (incl. `'\n'`); **`''`** at EOF | Confusing blank line `'\n'` with EOF `''` (never raises `EOFError`) |
+| `f.writelines(seq)` | Iterable of strings | `None` | Expecting auto-newlines (`["a","b"]` writes `"ab"`) |
+| `f.seek(offset, whence=0)` | Byte offset, origin `0/1/2` | New cursor position (`int`) | `seek(-5, 2)` in text mode -> `io.UnsupportedOperation` (requires `"rb"`) |
+| `os.walk(top)` | Root dir path | Generator of `(folder, subfolders, files)` | Rebinding `subfolders = ...` fails to prune; must mutate `subfolders[:]` |
+| `os.rmdir(path)` | Empty dir path | `None` | Raises `OSError` if directory is non-empty (use `shutil.rmtree` for trees) |
+| `glob.glob(pattern)` | Shell wildcard string (`*`, `?`, `[abc]`) | Unsorted `list[str]` of matched paths | Expecting `r?.csv` to match `r10.csv`, or expecting sorted order |
+| `logging.basicConfig(...)` | `level=`, `format=`, `filename=`, `force=` | `None` | Calling twice without `force=True` silently does nothing |
+| `csv.reader(f)` | Text stream opened with `newline=""` | Iterator yielding `list[str]` rows | Assuming numeric CSV fields are `int`/`float` (always `str`) |
+| `csv.DictWriter(f, fieldnames)` | Stream + ordered header field list | `DictWriter` object | Extra keys raise `ValueError` unless `extrasaction="ignore"`; forgot `writeheader()` |

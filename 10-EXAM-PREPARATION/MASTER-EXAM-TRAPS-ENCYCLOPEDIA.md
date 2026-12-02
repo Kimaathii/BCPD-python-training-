@@ -1607,6 +1607,109 @@ print(grid.sum(axis=1))
 
 ---
 
+# Domain 18 & 19: File I/O, Logging, OS Walk & CSV Parsing
+
+### TRAP 18.1: `logging` Silent Default Threshold (`WARNING = 30`) & One-Shot `basicConfig()` `[Course: D19-04, D19-05]`
+```python
+# THE EXAM BAIT
+import logging
+logging.debug("step 1")
+logging.info("step 2")
+logging.warning("step 3")
+```
+- **Intuitive Guess:** All three log lines print to the console.
+- **Actual Reality:** **Only** `WARNING:root:step 3` prints. `debug()` and `info()` produce zero output.
+- **CPython Under the Hood:** Python's root logger defaults to threshold `logging.WARNING` (`30`). Calls below `30` (`DEBUG=10`, `INFO=20`) are silently discarded. Moreover, once any handler is attached to the root logger (even implicitly via `logging.warning()`), calling `logging.basicConfig(level=logging.INFO)` afterwards is a silent **no-op** unless `force=True` is passed.
+- **Antidote:** Always invoke `logging.basicConfig(level=logging.INFO)` at startup *before* any log call, or configure a dedicated named logger.
+
+---
+
+### TRAP 18.2: `f.readline()` EOF `""` vs Blank Line `"\n"` & `f.writelines()` No Newlines `[Course: D19-15, D19-16]`
+```python
+# THE EXAM BAIT
+with open("tmp.txt", "w") as f:
+    f.writelines(["a", "b"])
+
+with open("tmp.txt", "r") as f:
+    print(repr(f.readline()))
+    print(repr(f.readline()))
+```
+- **Intuitive Guess:** File contains `"a\nb\n"`; `readline()` prints `'a\n'`, then `'b\n'` (and raises `EOFError` at end).
+- **Actual Reality:** File contains `"ab"`. First `readline()` returns `'ab'`, second returns `''` (empty string).
+- **CPython Under the Hood:** `f.writelines()` writes each string sequentially verbatim without adding `\n`. At EOF, `f.readline()` never raises `EOFError` and never returns `None`; it returns `""` (empty string), whereas an empty blank line inside a file returns `"\n"` (truthy).
+- **Antidote:** Append `"\n"` explicitly in `writelines()`; detect EOF via `while line := f.readline():` because `"\n"` is truthy and `""` is falsy.
+
+---
+
+### TRAP 18.3: Text-Mode Non-Zero Relative `seek()` Failure `[Course: D19-09]`
+```python
+# THE EXAM BAIT
+with open("abc.txt", "r", encoding="utf-8") as f:
+    f.seek(-5, 2)  # Attempt to seek 5 bytes before EOF in text mode
+```
+- **Intuitive Guess:** Moves pointer 5 characters before the end of the file.
+- **Actual Reality:** Raises `io.UnsupportedOperation: can't do nonzero end-relative seeks`.
+- **CPython Under the Hood:** In text mode, variable-width encodings (like UTF-8) prevent calculating byte offsets from relative positions safely. Python permits `whence=1` or `whence=2` with non-zero offsets **strictly in binary mode (`"rb"`, `"wb"`)**.
+- **Antidote:** Only `f.seek(0)` or `f.seek(0, 2)` works in text mode; open with `"rb"` for relative byte arithmetic like `f.seek(-5, 2)`.
+
+---
+
+### TRAP 18.4: `os.walk()` Pruning Requires In-Place List Mutation (`dirnames[:]`) `[Course: D19-11]`
+```python
+# THE EXAM BAIT
+import os
+for folder, subfolders, files in os.walk("project"):
+    subfolders = [d for d in subfolders if d != ".git"]  # BUG!
+```
+- **Intuitive Guess:** Skips descending into `.git/` directories.
+- **Actual Reality:** Still descends into `.git/` and all its children!
+- **CPython Under the Hood:** Rebinding `subfolders = [...]` assigns a brand-new list to the local loop variable while `os.walk()` holds a reference to the original list object. To prune directories during a top-down traversal, you must mutate the existing list in-place.
+- **Antidote:** Use slice assignment `subfolders[:] = [d for d in subfolders if d != ".git"]` or `subfolders.remove(".git")`.
+
+---
+
+### TRAP 18.5: `glob.glob()` Arbitrary Order & `?` Single-Char Wildcard `[Course: D19-13]`
+```python
+# THE EXAM BAIT (directory has r1.csv, r2.csv, r10.csv)
+import glob
+print(sorted(glob.glob("r?.csv")))
+```
+- **Intuitive Guess:** `['r1.csv', 'r10.csv', 'r2.csv']` (or expects `glob()` to return sorted output automatically).
+- **Actual Reality:** `['r1.csv', 'r2.csv']` (`r10.csv` is excluded!).
+- **CPython Under the Hood:** Unlike regex where `?` means "0 or 1 times", in `glob` shell patterns `?` matches **strictly one single character**, and `*` matches zero or more characters (`r*.csv` includes `r10.csv`). Furthermore, `glob()` returns filesystem order which is unsorted across OSes.
+- **Antidote:** Use `r*.csv` for multi-digit suffixes and always wrap `glob.glob(...)` in `sorted(...)`.
+
+---
+
+### TRAP 18.6: `csv.DictWriter` Extra Key `ValueError` & `DictReader` String-Only Fields `[Course: D20-03, D20-04]`
+```python
+# THE EXAM BAIT
+import csv, io
+buf = io.StringIO()
+w = csv.DictWriter(buf, fieldnames=["name", "age"])
+w.writerow({"name": "Ada", "age": 36, "role": "admin"})
+```
+- **Intuitive Guess:** Silently ignores `"role"` and writes `"Ada,36"`.
+- **Actual Reality:** Raises `ValueError: dict contains fields not in fieldnames: 'role'`. (And even if written, `csv.DictReader` always reads `"age"` back as `'36'`, a `str`, never `int`).
+- **CPython Under the Hood:** `csv.DictWriter` defaults to `extrasaction='raise'` to prevent silent data loss. Additionally, `DictWriter` does **not** write column headers automatically; you must call `w.writeheader()`.
+- **Antidote:** Pass `extrasaction="ignore"` if dropping unknown fields is intentional, call `w.writeheader()`, and cast numeric strings (`int(row["age"])`) upon reading.
+
+---
+
+### TRAP 18.7: CSV Windows Blank-Line Double-Spacing Without `newline=""` `[Course: D20-03, D20-04]`
+```python
+# THE EXAM BAIT (Windows execution)
+import csv
+with open("out.csv", "w") as f:  # Missing newline=""!
+    csv.writer(f).writerows([["a", "b"], ["1", "2"]])
+```
+- **Intuitive Guess:** Produces 2 lines cleanly separated by standard line endings.
+- **Actual Reality:** On Windows, creates blank empty rows between every CSV row (`"a,b\r\r\n1,2\r\r\n"` -> `['a', 'b']`, `[]`, `['1', '2']`, `[]`).
+- **CPython Under the Hood:** Python's `csv.writer` defaults to `lineterminator="\r\n"`. When opened in default text mode (`newline=None`) on Windows, the OS C-runtime translates every `\n` inside `\r\n` into another `\r\n`, resulting in `\r\r\n`.
+- **Antidote:** Always pass `newline=""` when opening files for `csv.reader` or `csv.writer` (`with open(p, "w", newline="", encoding="utf-8") as f:`).
+
+---
+
 # The 60-Second "Trap Radar" Quick Reference
 
 | Trap Pattern | Code Trigger | What You Think Happens | What Actually Happens | Why |
@@ -1677,3 +1780,11 @@ print(grid.sum(axis=1))
 | **File Mode 'w' Wipe**| `open('file', 'w')` with error| File preserved | File truncated to 0 bytes | `O_TRUNC` executes immediately upon open |
 | **Context Mgr Swallow**| `__exit__` returns `True` | Error crashes app | Error silently swallowed | Truthy `__exit__` suppresses current exception |
 | **Except Tuple Syntax**| `except E1, E2:` (no parens) | Catches both | `SyntaxError` | Python 3 requires parenthesized tuple `(E1, E2)` |
+| **Logging Threshold**  | `logging.info("hi")` (no config) | Prints `"INFO:hi"` | Prints nothing | Default level is `WARNING (30)`; ignores `INFO (20)` |
+| **Readline EOF vs \\n**| Blank line via `f.readline()` | Returns `""` | Returns `"\n"` | `""` strictly signals EOF; `"\n"` is blank line |
+| **Writelines Newline** | `f.writelines(["a", "b"])` | `"a\nb\n"` | `"ab"` | `writelines()` adds zero `\n` separators |
+| **Text-Mode Rel Seek** | `open('f','r').seek(-5, 2)` | Moves 5 bytes back | `UnsupportedOperation` | Relative non-zero seeks require binary mode `"rb"` |
+| **Walk Pruning Slice** | `dirs = [...]` in `os.walk` | Skips folder | Still enters folder | Must mutate in-place: `dirs[:] = [...]` |
+| **Glob Single Wildcard**| `glob.glob("r?.csv")` | Matches `r10.csv` | Excludes `r10.csv` | `?` matches strictly 1 char; call `sorted()` |
+| **CSV DictWriter Extra**| Extra key in dict row | Silently dropped | Raises `ValueError` | Needs `extrasaction="ignore"` + `writeheader()` |
+| **CSV Windows Newline**| `open("f.csv", "w")` (no `newline=""`) | 2 clean rows | Extra blank row `\r\r\n` | Open with `newline=""` so `csv` owns line endings |

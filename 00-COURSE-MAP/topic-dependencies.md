@@ -50,8 +50,23 @@ The original classroom decks split related topics across days and occasionally p
            (Import styles, sys.modules, sys.path,
             sys runtime, math favourites, random vs secrets)
                          ▼
+        [16: Regex, Datetime & Custom Modules]
+           (re, time/datetime, __name__ == "__main__", Lab 14.1)
+                         ▼
+        [17: NumPy, Packages & os Basics]
+           (ndarrays, views vs copies, axis=, venv/pip, os.path, Lab 15.1)
+                         ▼
+        [18: Exceptions, Assertions & Debugging]
+           (BaseException tree, try/except/else/finally, from e, assert)
+                         ▼
+        [19: Logging, Debugging & Files]
+           (traceback, logging, pdb, seek/tell, os.walk, shutil, glob, Lab 19.1)
+                         ▼
+        [20: CSV, JSON, Binary & Pickle]
+           (Phase 1: csv reader/writer/DictWriter/dialects; Pending: JSON/struct/pickle)
+                         ▼
         [10: Central Exam Preparation Hub]
-           (55 MCQs, 59 Traps, 7 Drills, Solutions)
+           (Knowledge Checks, 90+ Verified Traps, Function Bank, Solutions)
 ```
 
 ---
@@ -74,7 +89,12 @@ The original classroom decks split related topics across days and occasionally p
 | **13 OOP Inheritance & MRO** | `12` (classes & instances) | Subclassing, parent calls (`super()`), method overriding, shared templates, MRO / C3 linearization, ABCs, dataclasses |
 | **14 OOP Polymorphism & Design** | `12`, `13` | Duck typing, operator overloading (`__rmul__`), `@singledispatch`, `__slots__`, SRP, LSP, Matrix class |
 | **15 Modules, sys, math & random** | `08` (functions), `12` (classes) | Import styles, `sys.modules`, `sys.path`, CLI parsing, `math` precision, `random` vs `secrets`, Lab 13.1 |
-| **10 Exam Prep Hub** | `01`–`09`, `11`–`15` | Comprehensive exam readiness: 55 MCQs, 59 traps, 7 tracing drills, checklists |
+| **16 Regex, Datetime & Custom Modules** | `06` (strings), `15` (modules) | `re` patterns & groups, `time`/`datetime` arithmetic, `__name__` guard, Lab 14.1 |
+| **17 NumPy, Packages & os** | `07` (lists), `15` (modules) | `ndarray` slicing views vs copies, `axis=`, packages, `venv`/`pip`, `os.path` basics, Lab 15.1 |
+| **18 Exceptions, Assertions & Debugging** | `09` (bridges), `12` (inheritance) | `BaseException` tree, `try/except/else/finally`, chaining (`from e`/`from None`), `assert` invariants |
+| **19 Logging, Debugging & Files** | `09` (`open`), `17` (`os.path`), `18` (exceptions) | `traceback`, `logging` levels, `pdb`, `seek`/`tell`, `os.walk`, `shutil`, `glob`, Lab 19.1 |
+| **20 CSV, JSON, Binary & Pickle** | `18` (`try/except`), `19` (`open`, `newline=""`) | Structured data pipelines (`csv.reader`/`DictWriter`, dialects; pending JSON/`struct`/`pickle`/`gzip`) |
+| **10 Exam Prep Hub** | `01`–`09`, `11`–`20` | Comprehensive exam readiness: Knowledge Checks, Traps Encyclopedia, Function Bank, Drills, Solutions |
 
 ---
 

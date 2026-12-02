@@ -56,7 +56,11 @@ Welcome to your reconstructed, exam-focused Python learning environment built fr
 | [14-OOP-POLYMORPHISM-AND-DESIGN](./14-OOP-POLYMORPHISM-AND-DESIGN/README.md) | Polymorphism, duck typing (`duck.py`), operator overloading (`vector.py`, `__rmul__`, `@total_ordering`), singledispatch, memory optimization & data hiding with `__slots__` (`slots.py`), SOLID SRP/LSP, Lab 11.1 Matrix | Day 11 (Manual Day 12 `§12.1–12.6` + Day 13 `§13.1–13.5`) + `D11-01` to `D11-08` | **Complete** |
 | [15-MODULES-SYS-MATH-AND-RANDOM](./15-MODULES-SYS-MATH-AND-RANDOM/README.md) | Domain 4 (15% exam weight): Import styles, `sys.modules` caching, `sys.path` search order, 4 import pitfalls, `sys` runtime hooks, `math` precision favourites, `random` distributions, PRNG vs `secrets`, Lab 13.1 Dice & Password CLI | Day 13 (Manual Day 14 `§14.1–14.6`) + `D13-01` to `D13-14` | **Complete** |
 | [16-REGEX-DATETIME-AND-CUSTOM-MODULES](./16-REGEX-DATETIME-AND-CUSTOM-MODULES/README.md) | Domain 4 (15% exam weight): Regular expressions (`re.search`, `match`, `fullmatch`, `findall`, `sub`, `split`), named groups, greedy vs lazy, `time` benchmarking, `datetime` 4 classes & arithmetic, custom module guards, Lab 14.1 Validators & Countdown Timer | Day 14 (Manual Day 15 `§15.1–15.4`) + `D14-01` to `D14-07` | **Complete** |
-| [10-EXAM-PREPARATION](./10-EXAM-PREPARATION/instructor-knowledge-checks.md) | Knowledge Checks, MCQ trap bank, output drills, mistakes cheat sheet, checklist, separated solutions | Days 1–11 & Days 13–14 Quizzes (55+ MCQs) + Category F (65 Traps) + Sanfoundry map | **Complete** |
+| [17-NUMPY-PACKAGES-AND-OS](./17-NUMPY-PACKAGES-AND-OS/README.md) | Domain 4 (15% exam weight): NumPy arrays, slicing views vs copies, axis reductions, packages, `pip`/`venv`, `os` basics, Lab 15.1 Pixel arrays | Day 15 (`§16.1–19.6`) + `D15-01` to `D15-03` | **Complete** |
+| [18-EXCEPTIONS-ASSERTIONS-AND-DEBUGGING](./18-EXCEPTIONS-ASSERTIONS-AND-DEBUGGING/README.md) | Domain 5 (15% exam weight): Error taxonomy, `BaseException` tree, `try/except/else/finally`, propagation, `raise ... from e`/`None`, `assert` invariants & tuple trap | Day 16 (`§20.1–21.12`) | **Complete** |
+| [19-LOGGING-DEBUGGING-AND-FILES](./19-LOGGING-DEBUGGING-AND-FILES/README.md) | Domain 5/6 Bridge: Tracebacks (`sys.exc_info`, `traceback`), `logging` thresholds, `pdb` commands, `seek`/`tell`, directory ops, `os.walk` pruning, `shutil`, `glob`, Lab 19.1 | Day 19 (`§22.8–22.10`, `§25.5–25.10`) + `D19-03`–`D19-16` | **Complete** |
+| [20-CSV-JSON-BINARY-AND-PICKLE](./20-CSV-JSON-BINARY-AND-PICKLE/README.md) | Domain 6 (10% exam weight): CSV parsing/writing, `DictReader`/`DictWriter`, `extrasaction`, `newline=""` trap, custom dialects & row validation *(Pending `D20-06+`: JSON, `struct`, `pickle`, `gzip`)* | Day 20 (`§26.1–27.1`) + `D20-01`–`D20-05` | **Phase 1 (CSV)** |
+| [10-EXAM-PREPARATION](./10-EXAM-PREPARATION/instructor-knowledge-checks.md) | Knowledge Checks, Traps Encyclopedia (94+ verified traps), Function/Error Bank, Functional Guide, MCQ trap bank, output drills, checklist, separated solutions | Days 1–11, 13–14, 16, 19 Quizzes + `94+` Verified Traps + Sanfoundry map | **Complete** |
 
 ---
 
@@ -64,14 +68,16 @@ Welcome to your reconstructed, exam-focused Python learning environment built fr
 
 Quick access to all assessment, trap analysis, and drill documents in `10-EXAM-PREPARATION/`:
 
-1. **[Master Exam Traps Encyclopedia](./10-EXAM-PREPARATION/MASTER-EXAM-TRAPS-ENCYCLOPEDIA.md)**: **The Comprehensive Trap Encyclopedia** across all 15 syllabus domains. Analyzes the 10 cognitive trap archetypes, dissects 54+ specific pitfalls with CPython internals, bait vs. reality analysis, antidotes, and 60-second quick radar table.
-2. [Instructor Knowledge Checks](./10-EXAM-PREPARATION/instructor-knowledge-checks.md): **All 55 classroom MCQs from Days 1–11 and Day 13** with verified answer keys, detailed explanations, and distractor analyses.
-3. [MCQ Traps Bank](./10-EXAM-PREPARATION/mcq-traps-bank.md): **59 high-yield certification trap questions** across all syllabus domains (including `fromkeys` list trap, dict collision, set operator type errors, class attribute sharing, forgotten `super()`, diamond MRO, reflected operator failure, `__slots__` attribute error, CWD module shadowing, and `random.shuffle` tuple `TypeError`).
-4. [Output Prediction Drills](./10-EXAM-PREPARATION/output-prediction-drills.md): 7 whiteboard & mental trace drills with line-by-line trace tables.
-5. [Sanfoundry Practice Sets](./10-EXAM-PREPARATION/sanfoundry-practice-sets.md): 7 curated problem sets referenced in instructor summaries (`IMG-31`, `IMG-49`) and Days 8, 9, 10, 11, 13.
-6. [Common Mistakes Cheat Sheet](./10-EXAM-PREPARATION/common-mistakes-cheat-sheet.md): Category F 51-trap quick reference ("Don't Do This" ➔ "Do This Instead").
-7. [Revision Checklist](./10-EXAM-PREPARATION/revision-checklist.md): 14-section comprehensive readiness self-assessment checklist.
-8. [Separated Solutions](./10-EXAM-PREPARATION/solutions/): Clean reference implementations for all module exercises (Modules 01–09, 11, 12, 13, 14, 15).
+1. **[Master Exam Traps Encyclopedia](./10-EXAM-PREPARATION/MASTER-EXAM-TRAPS-ENCYCLOPEDIA.md)**: **The Comprehensive Trap Encyclopedia** across all 19 module domains (`94+` verified pitfalls with CPython internals, bait vs. reality analysis, antidotes, and 60-second quick radar table).
+2. **[Master Function, Method & Error Bank](./10-EXAM-PREPARATION/MASTER-FUNCTION-AND-ERROR-BANK.md)**: Behavioral return archetypes, argument signatures, JS-to-Python cognitive bridge, and 10-exception autopsy.
+3. **[Master Functional Programming Guide](./10-EXAM-PREPARATION/MASTER-FUNCTIONAL-PROGRAMMING-GUIDE.md)**: Comprehensions, lazy generators, lambdas, late-binding fixes, and `functools`.
+4. [Instructor Knowledge Checks](./10-EXAM-PREPARATION/instructor-knowledge-checks.md): **All classroom MCQs (Days 1–11, 13, 16, 19)** with verified answer keys, detailed explanations, and distractor analyses.
+5. [MCQ Traps Bank](./10-EXAM-PREPARATION/mcq-traps-bank.md): **59 high-yield certification trap questions** across all syllabus domains.
+6. [Output Prediction Drills](./10-EXAM-PREPARATION/output-prediction-drills.md): 7 whiteboard & mental trace drills with line-by-line trace tables.
+7. [Sanfoundry Practice Sets](./10-EXAM-PREPARATION/sanfoundry-practice-sets.md): 7 curated problem sets referenced in instructor summaries (`IMG-31`, `IMG-49`) and Days 8, 9, 10, 11, 13.
+8. [Common Mistakes Cheat Sheet](./10-EXAM-PREPARATION/common-mistakes-cheat-sheet.md): Category F quick reference ("Don't Do This" ➔ "Do This Instead").
+9. [Revision Checklist](./10-EXAM-PREPARATION/revision-checklist.md): 14-section comprehensive readiness self-assessment checklist.
+10. [Separated Solutions](./10-EXAM-PREPARATION/solutions/): Clean reference implementations for all module exercises (Modules `01–09`, `11–20`).
 
 ---
 
@@ -85,4 +91,4 @@ $py = "C:\Users\kimat\AppData\Local\Python\pythoncore-3.15-64\python.exe"
 ```
 
 - **Target Python Version:** **Python 3.10+** (verified locally: **Python 3.15.2**).
-- **Test Results:** **43 / 43 test suites passing (100% success rate)** across all 14 module example suites, 14 exercise suites, 1 master traps verification suite, and 14 solution runners.
+- **Test Results:** **60 / 60 test suites passing (100% success rate)** across all 19 module example suites, 19 exercise suites, traps verification suite, functional mastery suite, function & error bank verification suite, and 19 solution runners.

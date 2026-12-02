@@ -757,6 +757,104 @@ def test_domain_17_numpy_traps():
         pass
 
 
+def test_domain_18_19_logging_files_csv():
+    import csv
+    import glob
+    import io
+    import logging
+    import os
+    import tempfile
+    from pathlib import Path
+
+    # Trap 18.1: Default logging level is WARNING (30); INFO (20) & DEBUG (10) ignored
+    assert logging.getLogger().getEffectiveLevel() == logging.WARNING
+    stream = io.StringIO()
+    isolated_log = logging.getLogger("trap_18_1_test")
+    isolated_log.propagate = False
+    # Explicitly test threshold default fallback or set WARNING
+    isolated_log.setLevel(logging.WARNING)
+    h = logging.StreamHandler(stream)
+    isolated_log.addHandler(h)
+    try:
+        isolated_log.info("hidden info")
+        isolated_log.warning("visible warn")
+    finally:
+        isolated_log.removeHandler(h)
+        h.close()
+    assert stream.getvalue().strip() == "visible warn"
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+
+        # Trap 18.2: writelines adds no newlines; readline distinguishes '\n' vs '' (EOF)
+        wl_p = root / "wl.txt"
+        with open(wl_p, "w", encoding="utf-8", newline="\n") as f:
+            f.writelines(["a", "b"])
+        assert wl_p.read_text(encoding="utf-8") == "ab"
+
+        rl_p = root / "rl.txt"
+        with open(rl_p, "w", encoding="utf-8", newline="\n") as f:
+            f.write("x\n\ny")
+        with open(rl_p, "r", encoding="utf-8") as f:
+            assert f.readline() == "x\n"
+            assert f.readline() == "\n"
+            assert f.readline() == "y"
+            assert f.readline() == ""
+
+        # Trap 18.3: Text-mode relative non-zero seek fails; binary mode succeeds
+        with open(wl_p, "r", encoding="utf-8") as f:
+            try:
+                f.seek(-1, 2)
+                assert False
+            except io.UnsupportedOperation:
+                pass
+        with open(wl_p, "rb") as f:
+            f.seek(-1, 2)
+            assert f.read() == b"b"
+
+        # Trap 18.4: os.walk pruning requires in-place subfolders[:] mutation
+        os.makedirs(root / "proj" / ".git", exist_ok=True)
+        (root / "proj" / ".git" / "secret").write_text("x", encoding="utf-8")
+        (root / "proj" / "ok.py").write_text("x", encoding="utf-8")
+
+        rebinding_seen = []
+        for folder, subfolders, files in os.walk(root / "proj"):
+            subfolders = [d for d in subfolders if d != ".git"]  # Rebinding fails!
+            rebinding_seen.append(os.path.basename(folder))
+        assert ".git" in rebinding_seen
+
+        inplace_seen = []
+        for folder, subfolders, files in os.walk(root / "proj"):
+            subfolders[:] = [d for d in subfolders if d != ".git"]  # In-place works!
+            inplace_seen.append(os.path.basename(folder))
+        assert ".git" not in inplace_seen
+
+        # Trap 18.5: glob '?' matches strictly 1 char
+        for name in ["r1.csv", "r2.csv", "r10.csv"]:
+            (root / name).write_text("x", encoding="utf-8")
+        assert sorted(Path(p).name for p in glob.glob(str(root / "r?.csv"))) == ["r1.csv", "r2.csv"]
+        assert sorted(Path(p).name for p in glob.glob(str(root / "r*.csv"))) == ["r1.csv", "r10.csv", "r2.csv"]
+
+    # Trap 18.6: csv.DictWriter extra keys ValueError vs extrasaction='ignore'
+    buf = io.StringIO()
+    strict_w = csv.DictWriter(buf, fieldnames=["name"])
+    try:
+        strict_w.writerow({"name": "Ada", "extra": 1})
+        assert False
+    except ValueError:
+        pass
+    ign_w = csv.DictWriter(buf, fieldnames=["name"], extrasaction="ignore")
+    ign_w.writeheader()
+    ign_w.writerow({"name": "Ada", "extra": 1})
+    assert list(csv.DictReader(io.StringIO(buf.getvalue()))) == [{"name": "Ada"}]
+
+    # Trap 18.7: Double newline trap when \r\n is translated on write
+    # Simulating writer lineterminator='\r\n' pushed through default text translator
+    raw_bad = "a,b\r\r\n1,2\r\r\n"
+    parsed_bad = list(csv.reader(io.StringIO(raw_bad, newline="")))
+    assert parsed_bad == [["a", "b"], [], ["1", "2"], []]
+
+
 def main():
     print("Running Master Exam Traps Verification Suite...")
     test_domain_1_syntax_and_env()
@@ -776,7 +874,8 @@ def main():
     test_domain_15_modules_sys_math_random()
     test_domain_16_regex_datetime_traps()
     test_domain_17_numpy_traps()
-    print("All 87+ Exam Traps rigorously verified and PASSED against CPython runtime.")
+    test_domain_18_19_logging_files_csv()
+    print("All 94+ Exam Traps rigorously verified and PASSED against CPython runtime.")
 
 
 if __name__ == "__main__":
