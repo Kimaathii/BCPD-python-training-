@@ -855,6 +855,66 @@ def test_domain_18_19_logging_files_csv():
     assert parsed_bad == [["a", "b"], [], ["1", "2"], []]
 
 
+def test_domain_21_custom_exceptions_groups_and_files():
+    import io
+    import os
+    import sys
+    import tempfile
+
+    # Trap 21.1: Custom __init__ without super().__init__ raw/empty str(e)
+    class NoSuperErr(Exception):
+        def __init__(self, field="email"):
+            self.field = field
+
+    e_kw = NoSuperErr(field="age")
+    assert e_kw.args == ()
+    assert str(e_kw) == ""
+    e_pos = NoSuperErr("age")
+    assert e_pos.args == ("age",)
+
+    # Trap 21.2: ExceptionGroup & except* vs except and no-mixing SyntaxError (3.11+)
+    if sys.version_info >= (3, 11):
+        # Plain except ValueError fails to catch ExceptionGroup
+        caught_plain = False
+        caught_star = False
+        try:
+            try:
+                raise ExceptionGroup("eg", [ValueError("v1")])
+            except ValueError:
+                caught_plain = True
+        except* ValueError:
+            caught_star = True
+        assert caught_plain is False
+        assert caught_star is True
+
+        # Mixing except and except* in one try block raises SyntaxError
+        try:
+            compile("try:\n    pass\nexcept ValueError:\n    pass\nexcept* TypeError:\n    pass", "<string>", "exec")
+            mixed_err = False
+        except SyntaxError:
+            mixed_err = True
+        assert mixed_err is True
+
+    # Trap 21.3: Windows vs POSIX open(directory) raises PermissionError vs IsADirectoryError
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            open(tmp, "r", encoding="utf-8").close()
+            assert False, "Opening directory should raise OSError"
+        except (IsADirectoryError, PermissionError) as dir_err:
+            assert isinstance(dir_err, OSError)
+            if os.name == "nt":
+                assert isinstance(dir_err, PermissionError)
+            else:
+                assert isinstance(dir_err, IsADirectoryError)
+
+    # Trap 21.4: print(..., file=f) inserts space + newline vs writelines verbatim
+    b1, b2 = io.StringIO(), io.StringIO()
+    b1.writelines(["a", "b"])
+    print("a", "b", file=b2)
+    assert b1.getvalue() == "ab"
+    assert b2.getvalue() == "a b\n"
+
+
 def main():
     print("Running Master Exam Traps Verification Suite...")
     test_domain_1_syntax_and_env()
@@ -875,7 +935,8 @@ def main():
     test_domain_16_regex_datetime_traps()
     test_domain_17_numpy_traps()
     test_domain_18_19_logging_files_csv()
-    print("All 94+ Exam Traps rigorously verified and PASSED against CPython runtime.")
+    test_domain_21_custom_exceptions_groups_and_files()
+    print("All 98+ Exam Traps rigorously verified and PASSED against CPython runtime.")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,9 @@
 # Day 19 & Day 20 Classroom Screenshot Inventory & Verbatim Extractions
 
 > **Course:** BCPD — Certified Python Developer Course (Cohort 2)  
-> **Capture Batch Date:** Wednesday 2 Dec 2026 (`17` unique `.jpeg` screenshots, `0` MD5 duplicates)  
+> **Capture Batch Dates:** Wednesday 2 Dec 2026 (`17` files) + Sunday 6 Dec 2026 (`D19-02` Slide 2 capture)  
 > **Sessions Covered:**  
-> - **Week 4 • Day 19:** *Logging, Debugging & Reading and Writing Files* (`12` slides captured: `D19-03`–`D19-06`, `D19-09`–`D19-16`)  
+> - **Week 4 • Day 19:** *Logging, Debugging & Reading and Writing Files* (`13` slides captured: `D19-02`–`D19-06`, `D19-09`–`D19-16`)  
 > - **Week 4 • Day 20:** *CSV, JSON, Binary Files & Pickle* — **Wednesday 2 Dec 2026** (`5` slides captured: `D20-01`–`D20-05`)  
 > **Exam Domains:** Domain 5 · Debugging & Error Handling (`15%`) & Domain 6 · File Handling (`10%`)  
 > **Student Manual Mapping:** Day 19 (`§22.8–§22.10`, `§25.5–§25.10`) & Day 20 (`Days 26, 27 & 28 · §26.1–§28.3`)
@@ -16,7 +16,8 @@
 
 | Slide Tag | Source File | MD5 Hash (Prefix) | Slide # | Title & Manual Ref | Core Code / Feature Extracted |
 |:---|:---|:---:|:---:|:---|:---|
-| *(Missing)* | *Not captured* | — | `1–2` | Day 19 Title & Objectives *(inferred missing)* | Session intro |
+| *(Missing)* | *Not captured* | — | `1` | Day 19 Title Slide *(inferred missing)* | Session cover |
+| `[Course: D19-02]` | `WhatsApp Image 2026-12-02 at 21.06.52.jpeg` | `ABA655DD` | `2` | Today's objectives & agenda (`§22.8–25.9`, `Lab 19.1`) | 5 objectives, 12-item agenda (confirms `§25.3` includes `print(file=)`) |
 | `[Course: D19-03]` | `WhatsApp Image 2026-12-02 at 09.17.41.jpeg` | `F3A97FCD` | `3` | Tracebacks: reading & capturing (`§22.8`) | `tracebacks.py`: `sys.exc_info()`, `traceback.format_exc()`, `print_exc()` |
 | `[Course: D19-04]` | `WhatsApp Image 2026-12-02 at 09.17.41y.jpeg` | `08534445` | `4` | Logging levels (`§22.9`) | `DEBUG=10`, `INFO=20`, `WARNING=30` (default), `ERROR=40`, `CRITICAL=50` |
 | `[Course: D19-05]` | `WhatsApp Image 2026-12-02 at 09.17.42.jpeg` | `B80E795A` | `5` | Using the logging module (`§22.9–22.10`) | `logging_demo.py`: `basicConfig()`, `getLogger("bank")`, `log.exception()` |

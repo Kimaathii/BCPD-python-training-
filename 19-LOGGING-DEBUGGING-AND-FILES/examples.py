@@ -153,6 +153,12 @@ def demo_file_pointer_and_text_mechanics():
             assert f.readline() == "last"
             assert f.readline() == ""       # EOF is empty string!
 
+        # 3. print(..., file=f) converts non-strings and appends newline (§25.3)
+        pf_path = Path(tmp) / "print_file.txt"
+        with open(pf_path, "w", encoding="utf-8", newline="\n") as f:
+            print("score", 95, file=f)
+        assert pf_path.read_text(encoding="utf-8") == "score 95\n"
+
 
 # ==============================================================================
 # 5. Directory Operations, os.walk, shutil & glob [Course: D19-10 to D19-13]

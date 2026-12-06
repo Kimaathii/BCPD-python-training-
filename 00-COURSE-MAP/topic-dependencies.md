@@ -59,6 +59,9 @@ The original classroom decks split related topics across days and occasionally p
         [18: Exceptions, Assertions & Debugging]
            (BaseException tree, try/except/else/finally, from e, assert)
                          ▼
+        [21: Custom Exceptions, ExceptionGroups & File Errors (Day 18)]
+           (Domain Error hierarchies, data attrs, ExceptionGroup/except*, OSError)
+                         ▼
         [19: Logging, Debugging & Files]
            (traceback, logging, pdb, seek/tell, os.walk, shutil, glob, Lab 19.1)
                          ▼
@@ -66,7 +69,7 @@ The original classroom decks split related topics across days and occasionally p
            (Phase 1: csv reader/writer/DictWriter/dialects; Pending: JSON/struct/pickle)
                          ▼
         [10: Central Exam Preparation Hub]
-           (Knowledge Checks, 90+ Verified Traps, Function Bank, Solutions)
+           (Knowledge Checks, 98+ Verified Traps, Function Bank, Solutions)
 ```
 
 ---
@@ -92,9 +95,10 @@ The original classroom decks split related topics across days and occasionally p
 | **16 Regex, Datetime & Custom Modules** | `06` (strings), `15` (modules) | `re` patterns & groups, `time`/`datetime` arithmetic, `__name__` guard, Lab 14.1 |
 | **17 NumPy, Packages & os** | `07` (lists), `15` (modules) | `ndarray` slicing views vs copies, `axis=`, packages, `venv`/`pip`, `os.path` basics, Lab 15.1 |
 | **18 Exceptions, Assertions & Debugging** | `09` (bridges), `12` (inheritance) | `BaseException` tree, `try/except/else/finally`, chaining (`from e`/`from None`), `assert` invariants |
-| **19 Logging, Debugging & Files** | `09` (`open`), `17` (`os.path`), `18` (exceptions) | `traceback`, `logging` levels, `pdb`, `seek`/`tell`, `os.walk`, `shutil`, `glob`, Lab 19.1 |
+| **21 Custom Exceptions, Groups & File Errors** | `18` (exceptions), `12` (`super().__init__`) | Custom `Error` hierarchies, data attributes, `ExceptionGroup`/`except*`/`add_note()` (`3.11+`), `OSError` file handling |
+| **19 Logging, Debugging & Files** | `09` (`open`), `17` (`os.path`), `18` & `21` (exceptions) | `traceback`, `logging` levels, `pdb`, `seek`/`tell`, `os.walk`, `shutil`, `glob`, Lab 19.1 |
 | **20 CSV, JSON, Binary & Pickle** | `18` (`try/except`), `19` (`open`, `newline=""`) | Structured data pipelines (`csv.reader`/`DictWriter`, dialects; pending JSON/`struct`/`pickle`/`gzip`) |
-| **10 Exam Prep Hub** | `01`–`09`, `11`–`20` | Comprehensive exam readiness: Knowledge Checks, Traps Encyclopedia, Function Bank, Drills, Solutions |
+| **10 Exam Prep Hub** | `01`–`09`, `11`–`21` | Comprehensive exam readiness: Knowledge Checks, Traps Encyclopedia, Function Bank, Drills, Solutions |
 
 ---
 

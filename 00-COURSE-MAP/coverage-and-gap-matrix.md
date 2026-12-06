@@ -28,8 +28,9 @@
 | Regular Expressions (`re`), `time` & `datetime`, Custom Module Guard, Lab 14.1 | `D14-01`–`D14-14` | `16-REGEX-DATETIME-AND-CUSTOM-MODULES` | **100% Complete** |
 | NumPy Arrays, Slicing Views vs Copies, Axis Reductions, Packages, `pip`/`venv`, `os` Basics, Lab 15.1 | `D15-01`–`D15-03` | `17-NUMPY-PACKAGES-AND-OS` | **100% Complete** |
 | Exception Handling (`try`/`except`/`else`/`finally`/`raise`), Hierarchy, Chaining (`from e`), `assert` Tuple Trap | Day 16 (`§20.1–21.12`) | `18-EXCEPTIONS-ASSERTIONS-AND-DEBUGGING` | **100% Complete** |
-| Tracebacks (`sys.exc_info`, `traceback`), `logging`, `pdb`, `seek()`/`tell()`, Directory Ops, `os.walk`, `shutil`, `glob`, Lab 19.1 | `D19-03`–`D19-16` (+ `[Supplementary]` `§25` `readline`/`writelines`) | `19-LOGGING-DEBUGGING-AND-FILES` | **100% Complete** |
+| Tracebacks (`sys.exc_info`, `traceback`), `logging`, `pdb`, `seek()`/`tell()`, Directory Ops, `os.walk`, `shutil`, `glob`, Lab 19.1 | `D19-02`–`D19-16` (+ `[Supplementary]` `§25` `readline`/`writelines`/`print(file=)`) | `19-LOGGING-DEBUGGING-AND-FILES` | **100% Complete** |
 | CSV Suite: `csv.reader`, `csv.writer`, `DictReader`, `DictWriter`, `extrasaction`, Custom Dialects & Row Validation | `D20-01`–`D20-05` | `20-CSV-JSON-BINARY-AND-PICKLE` | **Phase 1 Complete (CSV); Pending `D20-06+`** |
+| Custom Exceptions (`Error` suffix), Hierarchies, Data Attributes (`__repr__`), `ExceptionGroup` / `except*` / `add_note()` (`3.11+`), File Errors (`OSError` subclasses + Windows trap) | `D18-02`–`D18-07` | `21-CUSTOM-EXCEPTIONS-GROUPS-AND-FILE-ERRORS` | **Phase 1 Complete (`§22.2–22.7`, `§23.3`); Pending `D18-08+`** |
 
 ---
 
@@ -64,7 +65,8 @@
 
 ## Category D & E — Pending / Remaining Capture Boundaries
 
-- **Day 19 Missing Slides (`D19-01, 02, 07, 08`):** Text file `open()`/`readline()`/`writelines()` covered via `[Supplementary]` bridge in Module `09` & Module `19` (`D19-15` Knowledge Check Q1–Q3 verified).
+- **Day 18 Pending Captures (`D18-01`, `D18-08+`, Agenda §23.4–24.7):** `OSError` & `errno`, `EAFP vs LBYL`, Text vs Binary files, Absolute vs Relative paths, `open()` modes, Encoding & `with`, `Lab 18.1` (*Safe file reader with custom errors*).
+- **Day 19 Missing Slides (`D19-01, 07, 08`):** `D19-02` Agenda now captured (`21.06.52.jpeg`, confirming `print(..., file=)` in `§25.3`); `open()`/`readline()`/`writelines()` covered via `[Supplementary]` bridge in Module `09` & Module `19` (`D19-15` Knowledge Check Q1–Q3 verified).
 - **Day 20 Pending Captures (`D20-06+`, Agenda §26.3–28.3):** JSON types & `json.load`/`loads`/`dump`/`dumps`, JSON error handling & streaming, Binary files & `struct`, `pickle` security risks, `gzip`/`zipfile`, serialization comparison, Lab 20.1 (`CSV <-> JSON`).
 - **Advanced Decorators & Closures:** Function decorators with arguments, `@wraps` (covered in [MASTER-FUNCTIONAL-PROGRAMMING-GUIDE.md](../10-EXAM-PREPARATION/MASTER-FUNCTIONAL-PROGRAMMING-GUIDE.md)).
 

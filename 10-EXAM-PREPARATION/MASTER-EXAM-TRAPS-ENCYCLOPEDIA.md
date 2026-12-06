@@ -1710,6 +1710,81 @@ with open("out.csv", "w") as f:  # Missing newline=""!
 
 ---
 
+# Domain 21: Custom Exceptions, ExceptionGroups & File Errors
+
+### TRAP 21.1: Custom `__init__` Without `super().__init__()` Raw/Empty `str(e)` `[Course: D18-05 · Manual §22.3, 22.5]`
+```python
+# THE EXAM BAIT
+class CustomErr(Exception):
+    def __init__(self, field="email"):
+        self.field = field
+
+try:
+    raise CustomErr(field="age")
+except CustomErr as e:
+    print(repr(e.args), repr(str(e)))
+```
+- **Intuitive Guess:** Prints formatted error string or attribute text.
+- **Actual Reality:** Prints `() ''` when called with keyword/zero positional args — and prints `"('age',)"` (raw tuple) if passed positional args without calling `super().__init__(formatted_message)`.
+- **CPython Under the Hood:** `BaseException.__new__` stores positional `*args` directly into `self.args` before `__init__` runs. Calling `super().__init__(msg)` inside a custom `__init__` is required to replace `self.args` with a meaningful human-readable string so `str(e)` and tracebacks stay clear.
+- **Antidote:** Always invoke `super().__init__(formatted_message)` at the end of custom exception `__init__()` methods.
+
+---
+
+### TRAP 21.2: `except` vs `except*` and No-Mixing `SyntaxError` `[Course: D18-06 · Manual §22.6–22.7 · Python 3.11+]`
+```python
+# THE EXAM BAIT 1: Plain except cannot unpack ExceptionGroup
+try:
+    raise ExceptionGroup("bad", [ValueError("x")])
+except ValueError:
+    print("Caught!")  # DOES NOT RUN! Unhandled ExceptionGroup crashes!
+
+# THE EXAM BAIT 2: Mixing except and except* in one try block
+# try: ... except ValueError: ... except* TypeError: ...  -> SyntaxError!
+```
+- **Intuitive Guess:** Classic `except ValueError:` catches `ValueError` inside the group; mixing `except` and `except*` works like multiple handlers.
+- **Actual Reality:**
+  1. `except ValueError:` skips `ExceptionGroup` completely (letting it escape!).
+  2. Mixing `except` and `except*` in the same `try` statement fails at compile time with `SyntaxError: cannot have both 'except' and 'except*' on the same 'try'`.
+- **CPython Under the Hood:** `ExceptionGroup` is not a subclass of `ValueError`; `except* T` walks the exception group tree, extracts matching `T` instances into a sub-`ExceptionGroup`, and automatically re-raises any unmatched sibling exceptions!
+- **Antidote:** Always use `except* ExcType as group:` for `ExceptionGroup` handling and keep `except` and `except*` in separate `try` blocks.
+
+---
+
+### TRAP 21.3: Windows vs POSIX `open(folder)` Platform Divergence (`PermissionError` vs `IsADirectoryError`) `[Course: D18-07 · Manual §23.3]`
+```python
+# THE EXAM BAIT
+try:
+    with open(".", encoding="utf-8") as f:
+        data = f.read()
+except IsADirectoryError:
+    print("Folder")
+except PermissionError:
+    print("Permission denied!")
+```
+- **Intuitive Guess:** Always prints `"Folder"` on every operating system.
+- **Actual Reality:** Prints `"Folder"` on Linux/macOS (`IsADirectoryError`), **but prints `"Permission denied!"` on Windows (`PermissionError`)**!
+- **CPython Under the Hood:** Both `IsADirectoryError` and `PermissionError` inherit from `OSError`. Windows' underlying C `open()` API returns access denied (`EACCES`) rather than `EISDIR` when opening a directory handle, causing CPython on Windows to instantiate `PermissionError`.
+- **Antidote:** Check `os.path.isdir(path)` explicitly before acting on `PermissionError` (or check `OSError`) for cross-platform folder handling.
+
+---
+
+### TRAP 21.4: `print(..., file=f)` vs `f.writelines()` Output Mechanics `[Course: D19-02 Agenda §25.3]`
+```python
+# THE EXAM BAIT
+import io
+buf1, buf2 = io.StringIO(), io.StringIO()
+buf1.writelines(["a", "b"])
+print("a", "b", file=buf2)
+print(repr(buf1.getvalue()), repr(buf2.getvalue()))
+```
+- **Intuitive Guess:** Both write `"a\nb\n"` or `"ab"`.
+- **Actual Reality:** `buf1` holds `'ab'`, whereas `buf2` holds `'a b\n'`.
+- **CPython Under the Hood:** `writelines()` writes raw sequence strings verbatim without separators or newlines. `print(..., file=stream)` converts every argument with `str()`, joins multiple items with `sep=" "`, and appends `end="\n"`.
+- **Antidote:** Use `print(..., file=f)` for formatted output with automatic spacing and newline, or explicitly append `\n` when calling `f.writelines()`.
+
+---
+
 # The 60-Second "Trap Radar" Quick Reference
 
 | Trap Pattern | Code Trigger | What You Think Happens | What Actually Happens | Why |
@@ -1788,3 +1863,7 @@ with open("out.csv", "w") as f:  # Missing newline=""!
 | **Glob Single Wildcard**| `glob.glob("r?.csv")` | Matches `r10.csv` | Excludes `r10.csv` | `?` matches strictly 1 char; call `sorted()` |
 | **CSV DictWriter Extra**| Extra key in dict row | Silently dropped | Raises `ValueError` | Needs `extrasaction="ignore"` + `writeheader()` |
 | **CSV Windows Newline**| `open("f.csv", "w")` (no `newline=""`) | 2 clean rows | Extra blank row `\r\r\n` | Open with `newline=""` so `csv` owns line endings |
+| **Custom Exc Super**   | `def __init__(self, f=1): self.f=f` | Useful `str(e)` | Empty `""` / raw tuple | Skipped `super().__init__(msg)` leaves `.args` raw/empty |
+| **Except vs Except\*** | `except ValueError:` on `ExceptionGroup` | Catches error | Uncaught `ExceptionGroup`| Need `except*`; mixing `except`/`except*` is `SyntaxError` |
+| **Open Folder OS**     | `open(".")` on Windows vs Linux | `IsADirectoryError` | Windows: `PermissionError` | Windows maps directory open to `PermissionError` |
+| **Print file= vs Line**| `print("a", "b", file=f)` vs `writelines`| Same output | `'a b\n'` vs `'ab'` | `print` adds `sep=' '` + `\n`; `writelines` adds neither |

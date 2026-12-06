@@ -1,9 +1,9 @@
 # Module 19: Logging, Debugging & Reading and Writing Files
 
 > **BCPD Certified Python Developer Course — Cohort 2**  
-> **Classroom Source:** Week 4 • Day 19 (`D19-03`–`D19-16`)  
+> **Classroom Source:** Week 4 • Day 19 (`D19-02`–`D19-16`)  
 > **Certification Domains:** Domain 5 · Debugging & Error Handling (`15%`) & Domain 6 · File Handling (`10%`)  
-> **Student Manual Reference:** `§22.8–§22.10` & `§25.5–§25.10`  
+> **Student Manual Reference:** `§22.8–§22.10` & `§25.2–§25.10`  
 > **Prerequisites:** Modules `09`, `17` (`os.path` basics), `18` (`try/except`)
 
 ---
@@ -113,7 +113,9 @@ Run any script under the built-in Python Debugger via `python -m pdb script.py`,
    ```
 2. **`f.writelines(lines)` Does Not Add Newlines:**
    - Calling `f.writelines(["a", "b"])` writes `"ab"` concatenated together — Python does **not** insert `"\n"` between elements. You must pass `["a\n", "b\n"]`.
-3. **File Modes Recap:** See [Module 09 File I/O Matrix](../09-SUPPLEMENTARY-BRIDGES/README.md) for `'r'`, `'w'` (instant truncation), `'a'`, `'x'`, `'w+'`, `'rb'`.
+3. **Writing With `print(..., file=f)` `[Course: D19-02 Agenda §25.3]`:**
+   - Unlike `f.write()` / `f.writelines()`, `print("row", 42, file=f)` converts non-strings automatically, inserts `sep=" "` between arguments, and appends `end="\n"` automatically.
+4. **File Modes Recap:** See [Module 09 File I/O Matrix](../09-SUPPLEMENTARY-BRIDGES/README.md) for `'r'`, `'w'` (instant truncation), `'a'`, `'x'`, `'w+'`, `'rb'`.
 
 ---
 

@@ -360,3 +360,6 @@ If you have a background in JavaScript, memorize these 7 critical paradigm shift
 | `logging.basicConfig(...)` | `level=`, `format=`, `filename=`, `force=` | `None` | Calling twice without `force=True` silently does nothing |
 | `csv.reader(f)` | Text stream opened with `newline=""` | Iterator yielding `list[str]` rows | Assuming numeric CSV fields are `int`/`float` (always `str`) |
 | `csv.DictWriter(f, fieldnames)` | Stream + ordered header field list | `DictWriter` object | Extra keys raise `ValueError` unless `extrasaction="ignore"`; forgot `writeheader()` |
+| `print(*objs, file=f)` | Objects + open writable stream | `None` | Converts args to `str`, inserts `sep=" "` & `end="\n"` automatically (unlike `writelines`) |
+| `exc.add_note(text)` *(3.11+)* | Non-empty `str` note | `None` | Mutates `exc.__notes__` list in-place; raising non-str raises `TypeError` |
+| `ExceptionGroup(msg, excs)` *(3.11+)* | Message `str` + non-empty `Exception` list | `ExceptionGroup` object | Plain `except E:` skips it; requires `except* E:`; mixing `except` & `except*` is `SyntaxError` |
