@@ -80,6 +80,38 @@ def safe_read_text_file_solution(path: str) -> Tuple[str, str]:
         raise
 
 
+class FileReaderErrorSolution(Exception):
+    pass
+
+
+class MissingSourceErrorSolution(FileReaderErrorSolution):
+    pass
+
+
+class DirectoryTargetErrorSolution(FileReaderErrorSolution):
+    pass
+
+
+class CorruptEncodingErrorSolution(FileReaderErrorSolution):
+    pass
+
+
+def read_text_or_raise_domain_error_solution(path: str) -> str:
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError as e:
+        raise MissingSourceErrorSolution(f"Missing file: {path}") from e
+    except IsADirectoryError as e:
+        raise DirectoryTargetErrorSolution(f"Directory target: {path}") from e
+    except PermissionError as e:
+        if os.path.isdir(path):
+            raise DirectoryTargetErrorSolution(f"Directory target: {path}") from e
+        raise FileReaderErrorSolution(f"Permission denied: {path}") from e
+    except UnicodeDecodeError as e:
+        raise CorruptEncodingErrorSolution(f"Corrupt UTF-8: {path}") from e
+
+
 def main():
     assert process_atm_withdrawal_solution(100, 25, "11", "11") == 75
     e = FieldValidationErrorSolution("email", "bad", "missing @")
@@ -91,6 +123,9 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         assert safe_read_text_file_solution(tmp) == ("IS_DIR", "")
         assert safe_read_text_file_solution(str(Path(tmp) / "missing")) == ("MISSING", "")
+        ok_p = Path(tmp) / "ok.txt"
+        ok_p.write_text("hello", encoding="utf-8")
+        assert read_text_or_raise_domain_error_solution(str(ok_p)) == "hello"
 
     print("Module 21 solutions self-test PASSED.")
 

@@ -11,8 +11,14 @@ Exercises:
 """
 
 import csv
+import gzip
 import io
+import json
+import os
+import pickle
+import struct
 import tempfile
+import zipfile
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
@@ -134,7 +140,101 @@ def test_exercises():
     assert good == [{"name": "Ada", "age": 36, "score": 91.5}]
     assert bad == ["Bo", "Cy", "Di"]
 
+    # Test Level 5 (Lab 20.1 Round-Trip CSV <-> JSON + Error Handling + Gzip/Struct)
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        src_csv = root / "scores.csv"
+        dst_json = root / "scores.json"
+        roundtrip_csv = root / "scores_rt.csv"
+
+        with open(src_csv, "w", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerows([["name", "score"], ["Ada", 91], ["Bo", 78]])
+
+        count = csv_scores_to_json(str(src_csv), str(dst_json))
+        assert count == 2
+        loaded_json = json.loads(dst_json.read_text(encoding="utf-8"))
+        assert loaded_json == [{"name": "Ada", "score": 91}, {"name": "Bo", "score": 78}]
+
+        assert json_scores_to_csv(str(dst_json), str(roundtrip_csv)) == 2
+        with open(roundtrip_csv, "r", newline="", encoding="utf-8") as f:
+            assert list(csv.DictReader(f)) == [{"name": "Ada", "score": "91"}, {"name": "Bo", "score": "78"}]
+
+        # Missing file / bad JSON checks
+        assert safe_load_json_strict(str(root / "missing.json"))[0] == "MISSING"
+        bad_j = root / "bad.json"
+        bad_j.write_text('{"a": NaN}', encoding="utf-8")
+        assert safe_load_json_strict(str(bad_j))[0] == "INVALID_JSON"
+
+        # Level 6: Binary struct pack & unpack
+        bin_p = root / "rec.bin"
+        packed_len = write_binary_record(str(bin_p), 7, 2.5, b"BCPD!")
+        assert packed_len == 13
+        assert read_binary_record(str(bin_p)) == (7, 2.5, b"BCPD!")
+
+        # Level 7: Day 20 Knowledge Check Q1-Q5
+        assert json.dumps(None) == "null"
+        assert json.loads(json.dumps((1, 2))) == [1, 2]
+        assert isinstance(pickle.dumps({"k": 1}), bytes)
+
+
+# ==============================================================================
+# Level 5: Lab 20.1 — CSV <-> JSON Converter & Strict JSON Loader
+# ==============================================================================
+def csv_scores_to_json(csv_path: str, json_path: str) -> int:
+    """Reads CSV via DictReader, casts 'score' to int, writes pretty JSON (indent=2)."""
+    with open(csv_path, "r", newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    for r in rows:
+        r["score"] = int(r["score"])
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(rows, f, indent=2, ensure_ascii=False)
+    return len(rows)
+
+
+def json_scores_to_csv(json_path: str, csv_path: str) -> int:
+    """Reads JSON records and writes CSV with fieldnames=['name', 'score'] & header."""
+    with open(json_path, "r", encoding="utf-8") as f:
+        rows = json.load(f)
+    with open(csv_path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["name", "score"])
+        w.writeheader()
+        w.writerows(rows)
+    return len(rows)
+
+
+def safe_load_json_strict(json_path: str) -> Tuple[str, Any]:
+    """
+    Loads JSON rejecting NaN/Infinity constants via parse_constant.
+    Returns ('OK', data), ('MISSING', None), or ('INVALID_JSON', None).
+    """
+    def reject_nan(val: str):
+        raise ValueError(f"Non-standard JSON constant: {val}")
+
+    try:
+        with open(json_path, "r", encoding="utf-8") as f:
+            return "OK", json.load(f, parse_constant=reject_nan)
+    except FileNotFoundError:
+        return "MISSING", None
+    except (json.JSONDecodeError, ValueError):
+        return "INVALID_JSON", None
+
+
+# ==============================================================================
+# Level 6: Binary Fixed-Width Record (struct '<i f 5s')
+# ==============================================================================
+def write_binary_record(bin_path: str, rec_id: int, score: float, code: bytes) -> int:
+    packed = struct.pack("<i f 5s", rec_id, score, code)
+    with open(bin_path, "wb") as f:
+        f.write(packed)
+    return len(packed)
+
+
+def read_binary_record(bin_path: str) -> Tuple[int, float, bytes]:
+    with open(bin_path, "rb") as f:
+        n, x, s = struct.unpack("<i f 5s", f.read(13))
+    return n, round(x, 2), s
+
 
 if __name__ == "__main__":
     test_exercises()
-    print("All Module 20 Phase 1 (CSV Core) exercises PASSED cleanly.")
+    print("All Module 20 (Complete Day 20 Suite + Lab 20.1) exercises PASSED cleanly.")

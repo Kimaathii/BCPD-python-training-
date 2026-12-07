@@ -3,7 +3,7 @@
 > **BCPD Certified Python Developer Course — Cohort 2**  
 > **Classroom Source:** Week 4 • Day 18 (`D18-02`–`D18-07`)  
 > **Certification Domains:** Domain 5 · Debugging & Error Handling (`15%`) & Domain 6 · File Handling (`10%`)  
-> **Student Manual Reference:** `§22.2–§22.7` & `§23.3` *(Pending `D18-08+`: `§23.4–§24.7`, `Lab 18.1`)*  
+> **Student Manual Reference:** `§22.2–§22.7`, `§23.3–§23.5`, `§24.2–§24.7`, `Lab 18.1` (`D18-02`–`D18-07` captured + `[Supplementary]` completion for `D18-08+`)  
 > **Prerequisites:** [Module 12 (Classes)](../12-OOP-CLASSES-AND-ENCAPSULATION/README.md), [Module 18 (Exceptions Basics)](../18-EXCEPTIONS-ASSERTIONS-AND-DEBUGGING/README.md)
 
 ---
@@ -165,10 +165,58 @@ read_config(".")
 
 ---
 
-## 7. Pending Content Boundary (`D18-08+`)
+## 7. `OSError` & `errno` Inspection `[Supplementary — Agenda §23.4]`
 
-The remaining items from the Day 18 Slide 2 Agenda are reserved cleanly and will be appended as soon as Slides `8+` are uploaded:
-- `§23.4`: `OSError` & `errno` error codes
-- `§23.5`: EAFP (*Easier to Ask for Forgiveness than Permission*) vs LBYL (*Look Before You Leap*)
-- `§24.2–§24.7`: Text vs binary files, absolute vs relative paths, `open()` modes, encoding & the `with` statement
-- `Lab 18.1`: *A safe file reader with custom errors*
+When OS-level file errors occur, `OSError` attaches numeric POSIX codes via `.errno` and Python's standard `errno` module (`import errno`):
+- `e.errno == errno.ENOENT` (`2`): No such file or directory (`FileNotFoundError`)
+- `e.errno == errno.EACCES` (`13`): Permission denied (`PermissionError`)
+- `e.errno == errno.EEXIST` (`17`): File already exists (`FileExistsError`, e.g. mode `'x'`)
+- `e.errno == errno.EISDIR` (`21`): Is a directory (`IsADirectoryError`)
+
+```python
+import errno
+
+try:
+    open("no_such_file.txt", "r", encoding="utf-8")
+except OSError as e:
+    if e.errno == errno.ENOENT:
+        print("Handled missing file via errno.ENOENT:", e.strerror)
+```
+
+---
+
+## 8. EAFP vs. LBYL Coding Styles `[Supplementary — Agenda §23.5]`
+
+Python strongly favors **EAFP** over **LBYL**, especially in concurrent or filesystem code where state can change between check and execution (**TOCTOU race condition**):
+
+| Style | Meaning | Code Pattern | Pros / Cons |
+|:---|:---|:---|:---|
+| **LBYL** | *Look Before You Leap* | `if os.path.exists(p): f = open(p)` | Familiar from C/JS; **race-condition risk** (file deleted between `exists()` and `open()`). |
+| **EAFP** | *Easier to Ask for Forgiveness than Permission* | `try: with open(p) as f: ... except FileNotFoundError: ...` | **Pythonic standard**; atomic OS open, handles errors cleanly in one place, zero race window. |
+
+---
+
+## 9. Text vs. Binary, Paths, `open()` Modes & Encoding `[Supplementary — Agenda §24.2–§24.7]`
+
+1. **Text vs. Binary Files (`§24.2`):**
+   - Text mode (`"r"`, `"w"`): Decodes bytes $\leftrightarrow$ `str` using specified `encoding=` and normalizes line endings (`\r\n` $\leftrightarrow$ `\n`).
+   - Binary mode (`"rb"`, `"wb"`): Reads/writes raw `bytes` verbatim with zero newline translation and **no `encoding=` argument** (passing `encoding=` in binary mode raises `ValueError: binary mode doesn't take an encoding argument`!).
+2. **Absolute vs. Relative Paths (`§24.3`):**
+   - **Absolute:** Anchored at filesystem root (`C:\Users\...\app.txt` on Windows, `/etc/hosts` on POSIX); `Path(p).is_absolute()`.
+   - **Relative:** Resolved against `os.getcwd()` (`data/scores.csv`, `../config.json`). Always resolve robustly via `Path(__file__).resolve().parent / "config.json"`.
+3. **`open()` Access Modes (`§24.6`):**
+   - `'r'` (read, errors if missing), `'w'` (write, creates/truncates immediately), `'a'` (append to end), `'x'` (exclusive create — raises `FileExistsError` if file exists!), `'+'` read+write modifier (`'r+'`, `'w+'`). *(See full matrix in [Module 09](../09-SUPPLEMENTARY-BRIDGES/README.md)).*
+4. **Encoding & `with` Statement (`§24.7`):**
+   - Always specify **`encoding="utf-8"`** on text opens — Windows defaults to legacy `cp1252`, raising `UnicodeEncodeError` / `UnicodeDecodeError` on symbols like `₦`, `é`, or emojis.
+   - Always wrap file handles in **`with open(...) as f:`** so `f.__exit__()` closes the OS descriptor even when an exception occurs mid-read.
+
+---
+
+## 10. Lab 18.1 — Safe File Reader With Custom Errors `[Supplementary — Agenda Lab 18.1]`
+
+Combines Day 18 concepts (`custom exceptions` + `OSError` + `EAFP` + `encoding="utf-8"` + `with`):
+1. Define domain hierarchy `FileReaderError(Exception)` $\rightarrow$ `MissingSourceError`, `DirectoryTargetError`, `CorruptEncodingError`.
+2. Wrap `open(path, "r", encoding="utf-8")` in an EAFP `try...except` converting:
+   - `FileNotFoundError` $\rightarrow$ `raise MissingSourceError(...) from e`
+   - `IsADirectoryError` / Windows `PermissionError` on dir $\rightarrow$ `raise DirectoryTargetError(...) from e`
+   - `UnicodeDecodeError` $\rightarrow$ `raise CorruptEncodingError(...) from e`

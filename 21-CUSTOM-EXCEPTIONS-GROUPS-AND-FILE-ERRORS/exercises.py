@@ -163,6 +163,68 @@ def test_exercises():
         assert safe_read_text_file(str(root / "absent.txt")) == ("MISSING", "")
         assert safe_read_text_file(str(root)) == ("IS_DIR", "")
 
+        # Test Level 5 (Lab 18.1 Safe File Reader with Custom Domain Hierarchy)
+        assert read_text_or_raise_domain_error(str(ok_file)) == "env=prod"
+
+        for bad_target, expected_err in [
+            (str(root / "absent.txt"), MissingSourceError),
+            (str(root), DirectoryTargetError),
+        ]:
+            try:
+                read_text_or_raise_domain_error(bad_target)
+                assert False
+            except FileReaderError as fe:
+                assert isinstance(fe, expected_err)
+                assert fe.__cause__ is not None
+
+        bad_utf8 = root / "bad.bin"
+        bad_utf8.write_bytes(b"\xff\xfe\xfd")
+        try:
+            read_text_or_raise_domain_error(str(bad_utf8))
+            assert False
+        except CorruptEncodingError as ce:
+            assert isinstance(ce.__cause__, UnicodeDecodeError)
+
+
+# ==============================================================================
+# Level 5: Lab 18.1 — Safe File Reader With Custom Exceptions
+# ==============================================================================
+class FileReaderError(Exception):
+    """Base error for Lab 18.1 domain file reader."""
+    pass
+
+
+class MissingSourceError(FileReaderError):
+    pass
+
+
+class DirectoryTargetError(FileReaderError):
+    pass
+
+
+class CorruptEncodingError(FileReaderError):
+    pass
+
+
+def read_text_or_raise_domain_error(path: str) -> str:
+    """
+    Lab 18.1: EAFP file reader mapping OS/encoding failures into domain hierarchy
+    using explicit exception chaining ('from e').
+    """
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError as e:
+        raise MissingSourceError(f"Missing file: {path}") from e
+    except IsADirectoryError as e:
+        raise DirectoryTargetError(f"Target is directory: {path}") from e
+    except PermissionError as e:
+        if os.path.isdir(path):
+            raise DirectoryTargetError(f"Target is directory: {path}") from e
+        raise FileReaderError(f"Permission denied: {path}") from e
+    except UnicodeDecodeError as e:
+        raise CorruptEncodingError(f"Invalid UTF-8 bytes in: {path}") from e
+
 
 if __name__ == "__main__":
     test_exercises()

@@ -9,6 +9,7 @@ Hardening Guarantees:
 - Cleanly asserts Python 3.11+ ExceptionGroup & partial except* propagation semantics
 """
 
+import errno
 import os
 import sys
 import tempfile
@@ -189,6 +190,45 @@ def demo_file_error_handling():
         assert read_config_portable(str(root)) == ""  # Portable folder handling
 
 
+# ==============================================================================
+# 6. Supplementary Day 18 Agenda: errno, EAFP vs LBYL & Modes [§23.4–§24.7]
+# ==============================================================================
+
+def demo_errno_eafp_modes_and_encoding():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+
+        # §23.4 OSError & errno check
+        try:
+            open(root / "nope.txt", "r", encoding="utf-8")
+            assert False
+        except OSError as e:
+            assert e.errno == errno.ENOENT
+
+        # §24.6 Exclusive mode 'x' raises FileExistsError (errno.EEXIST)
+        excl = root / "unique.txt"
+        with open(excl, "x", encoding="utf-8") as f:
+            f.write("created once")
+        try:
+            open(excl, "x", encoding="utf-8")
+            assert False
+        except FileExistsError as e:
+            assert e.errno == errno.EEXIST
+
+        # §24.2 Binary mode strictly rejects encoding=
+        try:
+            open(excl, "rb", encoding="utf-8")  # type: ignore
+            assert False
+        except ValueError as e:
+            assert "binary mode doesn't take an encoding" in str(e)
+
+        # §24.7 UTF-8 explicit encoding preserves Unicode (₦, é) across OSes
+        uni = root / "unicode.txt"
+        with open(uni, "w", encoding="utf-8") as f:
+            f.write("₦5,000 Café")
+        assert uni.read_text(encoding="utf-8") == "₦5,000 Café"
+
+
 def main():
     print("Running Module 21: Custom Exceptions, ExceptionGroups & File Errors Examples...")
     demo_custom_exceptions()
@@ -196,6 +236,7 @@ def main():
     demo_data_carrying_exceptions()
     demo_exception_groups_and_notes()
     demo_file_error_handling()
+    demo_errno_eafp_modes_and_encoding()
     print("All Module 21 examples executed successfully!")
 
 

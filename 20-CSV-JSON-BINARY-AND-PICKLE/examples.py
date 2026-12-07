@@ -10,9 +10,14 @@ Hardening Guarantees:
 """
 
 import csv
+import gzip
 import io
 import json
+import pickle
+import struct
 import tempfile
+import zipfile
+from datetime import date
 from pathlib import Path
 
 
@@ -146,13 +151,143 @@ def demo_advanced_csv_dialects_and_validation():
     assert bad == ["Bo", "Cy"]
 
 
+# ==============================================================================
+# 5. Python <-> JSON Types, Core API, Errors & JSONL [Course: D20-06 to D20-09]
+# ==============================================================================
+
+def demo_json_basics_errors_and_jsonl():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+
+        # JSON type transformations (D20-06)
+        payload = {"name": "Ada", "ok": True, "boss": None, "nums": (1, 2), 99: "int_key"}
+        dumped_str = json.dumps(payload)
+        reloaded = json.loads(dumped_str)
+        assert reloaded["99"] == "int_key"       # int key became string!
+        assert reloaded["nums"] == [1, 2]        # tuple became list!
+        assert json.dumps(None) == "null"
+
+        # Mixed str + int keys crash ONLY when sort_keys=True compares keys before stringifying
+        try:
+            json.dumps(payload, sort_keys=True)
+            assert False
+        except TypeError:
+            pass
+
+        # JSON file load/dump & ensure_ascii=False (D20-07)
+        json_p = root / "data.json"
+        with open(json_p, "w", encoding="utf-8") as f:
+            json.dump({"currency": "₦", "user": "Ada"}, f, indent=2, ensure_ascii=False)
+        assert "₦" in json_p.read_text(encoding="utf-8")
+        with open(json_p, "r", encoding="utf-8") as f:
+            assert json.load(f) == {"currency": "₦", "user": "Ada"}
+
+        # JSON errors & NaN surprise (D20-08)
+        for bad in ['{"a": 1,}', "{'a': 1}", ""]:
+            try:
+                json.loads(bad)
+                assert False
+            except json.JSONDecodeError as e:
+                assert issubclass(json.JSONDecodeError, ValueError)
+                assert e.colno >= 1
+
+        # Default accepts NaN; parse_constant rejects strict violations
+        assert isinstance(json.loads('{"a": NaN}')["a"], float)
+        try:
+            def reject_const(val):
+                raise ValueError(f"Invalid constant: {val}")
+            json.loads('{"a": NaN}', parse_constant=reject_const)
+            assert False
+        except ValueError:
+            pass
+
+        # Unserializable set raises TypeError unless default= given
+        try:
+            json.dumps({"when": {1, 2}})
+            assert False
+        except TypeError:
+            pass
+
+        # Nested JSON & JSONL streaming (D20-09)
+        nested = {"user": {"name": "Ada", "skills": ["Python", "SQL"]}}
+        curr = nested
+        for key in "user.skills.1".split("."):
+            curr = curr[int(key)] if isinstance(curr, list) else curr[key]
+        assert curr == "SQL"
+
+        jsonl_p = root / "events.jsonl"
+        jsonl_p.write_text('{"id": 1, "ok": true}\n{"id": 2, "ok": false}\n', encoding="utf-8")
+        with open(jsonl_p, "r", encoding="utf-8") as f:
+            ids = [json.loads(ln)["id"] for ln in f if ln.strip()]
+        assert ids == [1, 2]
+
+
+# ==============================================================================
+# 6. Binary Struct, Pickle & Compression (gzip / zipfile) [D20-10 to D20-12]
+# ==============================================================================
+
+def demo_struct_pickle_and_compression():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+
+        # struct packing (D20-10): '<' removes alignment padding -> 4 + 4 + 5 = 13 bytes
+        rec = struct.pack("<i f 5s", 42, 3.14, b"Hello")
+        assert len(rec) == 13
+        n, x, s = struct.unpack("<i f 5s", rec)
+        assert n == 42 and round(x, 2) == 3.14 and s == b"Hello"
+        # Erratum: single 's' keeps only 1 byte
+        assert struct.unpack("<1s", struct.pack("<1s", b"Hello")) == (b"H",)
+
+        bin_p = root / "data.bin"
+        bin_p.write_bytes(rec)
+        with open(bin_p, "rb") as f:
+            f.seek(4)
+            assert f.read(4) == rec[4:8]
+            assert f.tell() == 8
+
+        # pickle serialization (D20-11): preserves set & date
+        state = {"user": "ada", "seen": {1, 2, 3}, "since": date(2026, 1, 5)}
+        pkl_p = root / "state.pkl"
+        with open(pkl_p, "wb") as f:
+            pickle.dump(state, f)
+        with open(pkl_p, "rb") as f:
+            restored = pickle.load(f)
+        assert restored == state and isinstance(restored["seen"], set)
+        blob = pickle.dumps([1, 2])
+        assert isinstance(blob, bytes) and pickle.loads(blob) == [1, 2]
+
+        # gzip & zipfile (D20-12)
+        gz_p = root / "data.json.gz"
+        with gzip.open(gz_p, "wt", encoding="utf-8") as f:
+            json.dump({"message": "Hello", "number": 42}, f)
+        with gzip.open(gz_p, "rt", encoding="utf-8") as f:
+            assert json.load(f) == {"message": "Hello", "number": 42}
+
+        raw_txt = root / "a.txt"
+        raw_txt.write_text("A" * 1000, encoding="utf-8")
+        zip_p = root / "pack.zip"
+        with zipfile.ZipFile(zip_p, "w", zipfile.ZIP_DEFLATED) as z:
+            z.write(raw_txt, arcname="a.txt")
+        with zipfile.ZipFile(zip_p, "r") as z:
+            infos = z.infolist()
+            assert len(infos) == 1
+            assert infos[0].filename == "a.txt"
+            assert infos[0].file_size == 1000
+            assert infos[0].compress_size < 100  # Actually deflated!
+            out_dir = root / "unzipped"
+            z.extractall(out_dir)
+            assert (out_dir / "a.txt").read_text(encoding="utf-8") == "A" * 1000
+
+
 def main():
-    print("Running Module 20 (Phase 1: CSV Core) Executable Examples...")
+    print("Running Module 20 (Complete Day 20 Suite) Executable Examples...")
     demo_day20_csv_to_json_bridge()
     demo_csv_reader_and_writer()
     demo_dict_reader_and_writer()
     demo_advanced_csv_dialects_and_validation()
-    print("All Module 20 Phase 1 examples executed successfully!")
+    demo_json_basics_errors_and_jsonl()
+    demo_struct_pickle_and_compression()
+    print("All Module 20 examples executed successfully!")
 
 
 if __name__ == "__main__":
